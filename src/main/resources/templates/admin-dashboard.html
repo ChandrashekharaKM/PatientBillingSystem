@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin Dashboard — Medilink HMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:#f1f5f9;min-height:100vh}
+        /* ── NAVBAR ── */
+        .nav{background:#fff;padding:.9rem 2rem;display:flex;align-items:center;gap:1rem;box-shadow:0 1px 3px rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+        .nav-brand{font-size:1.1rem;font-weight:800;color:#0f172a;text-decoration:none;display:flex;align-items:center;gap:.5rem;margin-right:auto}
+        .nav-links{display:flex;gap:.25rem}
+        .nav-link{padding:.5rem .9rem;border-radius:8px;font-size:.83rem;font-weight:600;color:#64748b;text-decoration:none;transition:all .2s}
+        .nav-link:hover{background:#f1f5f9;color:#0f172a}
+        .nav-link.active{background:#7c3aed14;color:#7c3aed}
+        .nav-right{display:flex;align-items:center;gap:.75rem;margin-left:1rem}
+        .badge-admin{background:#7c3aed14;color:#7c3aed;font-size:.72rem;font-weight:700;padding:.3rem .75rem;border-radius:20px;letter-spacing:.04em;text-transform:uppercase}
+        .user-name{font-size:.82rem;color:#64748b;font-weight:500}
+        .logout-btn{display:flex;align-items:center;gap:.4rem;padding:.45rem .9rem;background:#fef2f2;color:#dc2626;border-radius:8px;text-decoration:none;font-size:.8rem;font-weight:600;transition:background .2s}
+        .logout-btn:hover{background:#fee2e2}
+        /* ── PAGE ── */
+        .page{max-width:1300px;margin:0 auto;padding:2rem}
+        .page-header{margin-bottom:2rem}
+        .page-title{font-size:1.6rem;font-weight:800;color:#0f172a}
+        .page-sub{font-size:.88rem;color:#64748b;margin-top:.25rem}
+        /* ── KPI GRID ── */
+        .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1.2rem;margin-bottom:2rem}
+        .kpi{background:#fff;border-radius:16px;padding:1.4rem 1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:.4rem;border-top:3px solid transparent;transition:transform .2s}
+        .kpi:hover{transform:translateY(-3px)}
+        .kpi.kp-violet{border-color:#7c3aed}.kpi.kp-sky{border-color:#0ea5e9}.kpi.kp-green{border-color:#10b981}
+        .kpi.kp-amber{border-color:#f59e0b}.kpi.kp-rose{border-color:#f43f5e}.kpi.kp-slate{border-color:#64748b}
+        .kpi-label{font-size:.75rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em}
+        .kpi-val{font-size:2rem;font-weight:800;color:#0f172a;line-height:1}
+        .kpi-icon{font-size:1.6rem;margin-bottom:.2rem}
+        .kpi-trend{font-size:.75rem;color:#10b981;font-weight:600}
+        /* ── SECTION ── */
+        .sec{background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden;margin-bottom:1.5rem}
+        .sec-hd{padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+        .sec-title{font-size:1rem;font-weight:700;color:#0f172a}
+        .sec-body{padding:1.5rem}
+        /* ── QUICK ACTIONS ── */
+        .actions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem}
+        .action-card{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.4rem 1rem;border-radius:14px;border:2px solid #e2e8f0;text-decoration:none;transition:all .2s;background:#fafafa}
+        .action-card:hover{border-color:#7c3aed;background:#f5f3ff;transform:translateY(-2px)}
+        .action-ic{font-size:2rem}
+        .action-lbl{font-size:.8rem;font-weight:700;color:#475569;text-align:center}
+        /* ── TABLE ── */
+        table{width:100%;border-collapse:collapse}
+        th{padding:.75rem 1rem;font-size:.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;background:#f8fafc;text-align:left}
+        td{padding:.85rem 1rem;font-size:.88rem;color:#0f172a;border-top:1px solid #f1f5f9}
+        tr:hover td{background:#fafafa}
+        .badge{display:inline-flex;padding:.25rem .7rem;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:.03em}
+        .bg-green{background:#d1fae5;color:#065f46}.bg-amber{background:#fef3c7;color:#92400e}
+        .bg-blue{background:#e0f2fe;color:#0369a1}.bg-red{background:#fee2e2;color:#dc2626}
+    </style>
+</head>
+<body>
+<nav class="nav">
+    <a href="/dashboard/admin" class="nav-brand">🏥 <strong>Medilink</strong> HMS</a>
+    <div class="nav-links">
+        <a href="/dashboard/admin" class="nav-link active">📊 Overview</a>
+        <a href="/wards"     class="nav-link">🛏️ Wards</a>
+        <a href="/equipment" class="nav-link">🔧 Equipment</a>
+        <a href="/lab"       class="nav-link">🧪 Lab</a>
+        <a href="/users"     class="nav-link">👥 Staff</a>
+        <a href="/reports"   class="nav-link">📈 Reports</a>
+    </div>
+    <div class="nav-right">
+        <span class="badge-admin">Admin</span>
+        <span class="user-name">👤 <span th:text="${session.userName}">Admin</span></span>
+        <a href="/logout" class="logout-btn">⏏ Logout</a>
+    </div>
+</nav>
+
+<div class="page">
+    <div class="page-header">
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-sub">Hospital overview — all departments at a glance</p>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+        <div class="kpi kp-violet">
+            <span class="kpi-icon">🏥</span>
+            <span class="kpi-label">Total Patients</span>
+            <span class="kpi-val" th:text="${totalPatients}">0</span>
+        </div>
+        <div class="kpi kp-sky">
+            <span class="kpi-icon">🛏️</span>
+            <span class="kpi-label">Admitted</span>
+            <span class="kpi-val" th:text="${admittedCount}">0</span>
+        </div>
+        <div class="kpi kp-green">
+            <span class="kpi-icon">✅</span>
+            <span class="kpi-label">Treated</span>
+            <span class="kpi-val" th:text="${treatedCount}">0</span>
+        </div>
+        <div class="kpi kp-amber">
+            <span class="kpi-icon">💰</span>
+            <span class="kpi-label">Total Revenue (₹)</span>
+            <span class="kpi-val" th:text="${#numbers.formatDecimal(totalRevenue,1,'COMMA',0,'POINT')}">0</span>
+        </div>
+        <div class="kpi kp-rose">
+            <span class="kpi-icon">🛏️</span>
+            <span class="kpi-label">Wards</span>
+            <span class="kpi-val" th:text="${totalWards}">0</span>
+        </div>
+        <div class="kpi kp-slate">
+            <span class="kpi-icon">🔧</span>
+            <span class="kpi-label">Equipment</span>
+            <span class="kpi-val" th:text="${totalEquipment}">0</span>
+        </div>
+        <div class="kpi kp-sky">
+            <span class="kpi-icon">🧪</span>
+            <span class="kpi-label">Lab Facilities</span>
+            <span class="kpi-val" th:text="${totalLab}">0</span>
+        </div>
+        <div class="kpi kp-green">
+            <span class="kpi-icon">👥</span>
+            <span class="kpi-label">Staff Members</span>
+            <span class="kpi-val" th:text="${totalStaff}">0</span>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="sec">
+        <div class="sec-hd"><span class="sec-title">⚡ Quick Actions</span></div>
+        <div class="sec-body">
+            <div class="actions-grid">
+                <a href="/wards"            class="action-card"><span class="action-ic">🛏️</span><span class="action-lbl">Manage Wards</span></a>
+                <a href="/equipment"        class="action-card"><span class="action-ic">🔧</span><span class="action-lbl">Manage Equipment</span></a>
+                <a href="/lab"              class="action-card"><span class="action-ic">🧪</span><span class="action-lbl">Lab Facilities</span></a>
+                <a href="/users"            class="action-card"><span class="action-ic">👥</span><span class="action-lbl">Staff Accounts</span></a>
+                <a href="/reports"          class="action-card"><span class="action-ic">📈</span><span class="action-lbl">Full Reports</span></a>
+                <a href="/invoices"         class="action-card"><span class="action-ic">💳</span><span class="action-lbl">Billing</span></a>
+                <a href="/register-user"    class="action-card"><span class="action-ic">➕</span><span class="action-lbl">Add Staff</span></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT PATIENTS -->
+    <div class="sec">
+        <div class="sec-hd">
+            <span class="sec-title">🕐 Recent Patients</span>
+            <a href="/reports" style="font-size:.82rem;color:#7c3aed;text-decoration:none;font-weight:600;">View All →</a>
+        </div>
+        <div style="overflow-x:auto">
+            <table>
+                <thead><tr>
+                    <th>ID</th><th>Name</th><th>Type</th><th>Ward</th><th>Status</th><th>Bill (₹)</th>
+                </tr></thead>
+                <tbody>
+                    <tr th:each="p : ${recentPatients}">
+                        <td class="text-muted" th:text="'#' + ${p.patientId}">-</td>
+                        <td style="font-weight:600" th:text="${p.patientName}">-</td>
+                        <td><span class="badge bg-blue" th:text="${p.patientType != null ? p.patientType : 'N/A'}">-</span></td>
+                        <td th:text="${p.wardNo != null ? p.wardNo : '—'}">-</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${p.status == 'TREATED' ? 'bg-green' : (p.status == 'ADMITTED' ? 'bg-amber' : 'bg-blue')}"
+                                  th:text="${p.status}">-</span>
+                        </td>
+                        <td style="font-weight:700" th:text="${p.billAmount}">0</td>
+                    </tr>
+                    <tr th:if="${recentPatients == null or recentPatients.isEmpty()}">
+                        <td colspan="6" style="text-align:center;padding:2rem;color:#94a3b8">No patients registered yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

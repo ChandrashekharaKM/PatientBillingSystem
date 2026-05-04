@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Staff Management - HMS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .table-custom { background: white; border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="container mt-4 mb-5">
+    
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0">👥 Staff & User Management</h2>
+        <a href="/register-user" class="btn btn-primary rounded-pill px-4">+ Add New User</a>
+    </div>
+
+    <div class="table-responsive table-custom">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">ID</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Username</th>
+                    <th>Contact</th>
+                    <th class="text-end pe-4">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${users}">
+                    <td class="ps-4 fw-bold text-muted" th:text="'#' + ${u.userId}">#1</td>
+                    <td class="fw-semibold" th:text="${u.fullName}">Name</td>
+                    <td>
+                        <span class="badge" 
+                              th:classappend="${u.role == 'DOCTOR' ? 'bg-info text-dark' : (u.role == 'ADMIN' ? 'bg-danger' : 'bg-secondary')}"
+                              th:text="${u.role}">ROLE</span>
+                    </td>
+                    <td th:text="${u.username}">username</td>
+                    <td th:text="${u.email}">email@domain.com</td>
+                    <td class="text-end pe-4">
+                        <span class="badge" 
+                              th:classappend="${u.active ? 'bg-success' : 'bg-danger'}"
+                              th:text="${u.active ? 'Active' : 'Inactive'}">Active</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td colspan="6" class="text-center py-4 text-muted">No users found.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>

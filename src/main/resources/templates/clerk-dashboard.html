@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Clerk Dashboard — Medilink HMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Inter',sans-serif;background:#f1f5f9;min-height:100vh}
+        .nav{background:#fff;padding:.9rem 2rem;display:flex;align-items:center;gap:1rem;box-shadow:0 1px 3px rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+        .nav-brand{font-size:1.1rem;font-weight:800;color:#0f172a;text-decoration:none;margin-right:auto}
+        .nav-links{display:flex;gap:.25rem}
+        .nav-link{padding:.5rem .9rem;border-radius:8px;font-size:.83rem;font-weight:600;color:#64748b;text-decoration:none}
+        .nav-link.active{background:#f59e0b14;color:#f59e0b}
+        .nav-right{display:flex;align-items:center;gap:.75rem;margin-left:1rem}
+        .badge-role{background:#f59e0b14;color:#f59e0b;font-size:.72rem;font-weight:700;padding:.3rem .75rem;border-radius:20px;text-transform:uppercase}
+        .user-name{font-size:.82rem;color:#64748b}
+        .logout-btn{padding:.45rem .9rem;background:#fef2f2;color:#dc2626;border-radius:8px;text-decoration:none;font-size:.8rem;font-weight:600}
+        .page{max-width:1300px;margin:0 auto;padding:2rem}
+        .page-title{font-size:1.6rem;font-weight:800;color:#0f172a}
+        .page-sub{font-size:.88rem;color:#64748b;margin-top:.25rem;margin-bottom:2rem}
+        /* KPI */
+        .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem;margin-bottom:2rem}
+        .kpi{background:#fff;border-radius:16px;padding:1.4rem 1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.07);border-top:3px solid transparent;transition:transform .2s}
+        .kpi:hover{transform:translateY(-3px)}
+        .kpi.amber{border-color:#f59e0b}.kpi.sky{border-color:#0ea5e9}.kpi.green{border-color:#10b981}.kpi.rose{border-color:#f43f5e}
+        .kpi-icon{font-size:1.6rem;margin-bottom:.4rem}
+        .kpi-label{font-size:.74rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+        .kpi-val{font-size:2.2rem;font-weight:800;color:#0f172a}
+        /* LAYOUT */
+        .two-col{display:grid;grid-template-columns:1fr 1.6fr;gap:1.5rem;margin-bottom:1.5rem}
+        @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+        .sec{background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+        .sec-hd{padding:1.25rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+        .sec-title{font-size:1rem;font-weight:700;color:#0f172a}
+        .sec-body{padding:1.5rem}
+        /* FORM */
+        .fg{margin-bottom:1rem}
+        .flbl{display:block;font-size:.77rem;font-weight:600;color:#475569;margin-bottom:.35rem}
+        .finp,.fsel{width:100%;padding:.72rem 1rem;border:2px solid #e2e8f0;border-radius:10px;font-size:.88rem;font-family:'Inter',sans-serif;color:#0f172a;background:#f8fafc;outline:none;transition:border-color .2s}
+        .finp:focus,.fsel:focus{border-color:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.12);background:#fff}
+        .fsel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;padding-right:2.2rem}
+        .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+        .submit-btn{width:100%;padding:.82rem;border:none;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:.95rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;margin-top:.5rem;transition:all .2s}
+        .submit-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(245,158,11,.4)}
+        /* TABLE */
+        table{width:100%;border-collapse:collapse}
+        th{padding:.75rem 1rem;font-size:.73rem;font-weight:700;color:#94a3b8;text-transform:uppercase;background:#f8fafc;text-align:left}
+        td{padding:.8rem 1rem;font-size:.86rem;color:#0f172a;border-top:1px solid #f1f5f9}
+        tr:hover td{background:#fafafa}
+        .badge{display:inline-flex;padding:.25rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700}
+        .bg-amber{background:#fef3c7;color:#92400e}.bg-blue{background:#e0f2fe;color:#0369a1}.bg-green{background:#d1fae5;color:#065f46}
+        .action-link{padding:.35rem .8rem;border-radius:7px;text-decoration:none;font-size:.78rem;font-weight:600;background:#f1f5f9;color:#475569;transition:background .2s}
+        .action-link:hover{background:#e2e8f0}
+        .inv-link{background:#fef3c7;color:#92400e}
+        .inv-link:hover{background:#fde68a}
+        .empty{text-align:center;padding:2.5rem;color:#94a3b8}
+    </style>
+</head>
+<body>
+<nav class="nav">
+    <a href="/dashboard/clerk" class="nav-brand">🏥 Medilink HMS</a>
+    <div class="nav-links">
+        <a href="/dashboard/clerk" class="nav-link active">📋 Patients</a>
+        <a href="/invoices" class="nav-link">💳 Billing</a>
+    </div>
+    <div class="nav-right">
+        <span class="badge-role">Clerk</span>
+        <span class="user-name">👤 <span th:text="${session.userName}">Clerk</span></span>
+        <a href="/logout" class="logout-btn">⏏ Logout</a>
+    </div>
+</nav>
+
+<div class="page">
+    <h1 class="page-title">Clerk Dashboard</h1>
+    <p class="page-sub">Register patients, manage admissions, and generate billing invoices</p>
+
+    <div class="kpi-grid">
+        <div class="kpi amber"><div class="kpi-icon">📋</div><div class="kpi-label">Total Patients</div><div class="kpi-val" th:text="${totalPatients}">0</div></div>
+        <div class="kpi sky"><div class="kpi-icon">🏥</div><div class="kpi-label">Inpatients</div><div class="kpi-val" th:text="${inpatients}">0</div></div>
+        <div class="kpi green"><div class="kpi-icon">🚶</div><div class="kpi-label">Outpatients</div><div class="kpi-val" th:text="${outpatients}">0</div></div>
+        <div class="kpi rose"><div class="kpi-icon">💳</div><div class="kpi-label">Pending Invoices</div><div class="kpi-val" th:text="${pendingInvoices}">0</div></div>
+    </div>
+
+    <div class="two-col">
+        <!-- REGISTER PATIENT FORM -->
+        <div class="sec">
+            <div class="sec-hd"><span class="sec-title">📋 Register New Patient</span></div>
+            <div class="sec-body">
+                <form action="/register" method="post">
+                    <div class="grid2">
+                        <div class="fg"><label class="flbl">Patient Name *</label><input type="text" name="patientName" class="finp" placeholder="Full name" required></div>
+                        <div class="fg"><label class="flbl">Age *</label><input type="number" name="age" class="finp" placeholder="Age" required min="0"></div>
+                        <div class="fg"><label class="flbl">Gender</label>
+                            <select name="gender" class="fsel"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+                        </div>
+                        <div class="fg"><label class="flbl">Blood Group</label>
+                            <select name="bloodGroup" class="fsel"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+                        </div>
+                        <div class="fg"><label class="flbl">Patient Type *</label>
+                            <select name="patientType" class="fsel" required><option value="">Select</option><option value="INPATIENT">Inpatient</option><option value="OUTPATIENT">Outpatient</option></select>
+                        </div>
+                        <div class="fg"><label class="flbl">Ward No.</label><input type="text" name="wardNo" class="finp" placeholder="e.g. W-02"></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Phone</label><input type="tel" name="phone" class="finp" placeholder="Patient phone"></div>
+                    <div class="fg"><label class="flbl">Emergency Contact</label><input type="text" name="emergencyContact" class="finp" placeholder="Name & number"></div>
+                    <div class="fg"><label class="flbl">Ailment / Symptoms</label><input type="text" name="currentAilment" class="finp" placeholder="Describe symptoms"></div>
+                    <div class="fg"><label class="flbl">Past Medical History</label><textarea name="pastHistory" class="finp" rows="2" placeholder="Previous diagnoses, surgeries…"></textarea></div>
+                    <div class="fg"><label class="flbl">Date of Admission</label><input type="date" name="dateOfAdmission" class="finp"></div>
+                    <button type="submit" class="submit-btn">➕ Register Patient</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PATIENT TABLE -->
+        <div class="sec">
+            <div class="sec-hd">
+                <span class="sec-title">🛏️ All Patients</span>
+                <a href="/invoices" style="font-size:.82rem;color:#f59e0b;text-decoration:none;font-weight:600">View Billing →</a>
+            </div>
+            <div style="overflow-x:auto;max-height:560px;overflow-y:auto">
+                <table>
+                    <thead><tr>
+                        <th>ID</th><th>Name</th><th>Type</th><th>Ward</th><th>Status</th><th style="text-align:right">Invoice</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr th:each="p : ${patients}">
+                            <td style="color:#94a3b8;font-weight:600" th:text="'#' + ${p.patientId}">-</td>
+                            <td style="font-weight:700" th:text="${p.patientName}">-</td>
+                            <td><span class="badge bg-blue" th:text="${p.patientType != null ? p.patientType : 'N/A'}">-</span></td>
+                            <td th:text="${p.wardNo != null ? p.wardNo : '—'}">-</td>
+                            <td><span class="badge"
+                                    th:classappend="${p.status == 'TREATED' ? 'bg-green' : 'bg-amber'}"
+                                    th:text="${p.status}">-</span></td>
+                            <td style="text-align:right">
+                                <a href="/invoices" class="action-link inv-link">💳 Bill</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${patients == null or patients.isEmpty()}">
+                            <td colspan="6"><div class="empty">No patients registered yet.</div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

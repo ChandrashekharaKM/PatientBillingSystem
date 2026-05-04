@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>HMS Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .hero { background: linear-gradient(135deg, #0d6efd, #0dcaf0); color: white; padding: 3rem 2rem; border-radius: 1rem; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .table-custom { background: white; border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .btn-custom { border-radius: 20px; padding: 0.5rem 1.5rem; font-weight: 500; }
+    </style>
+</head>
+<body class="container mt-4 mb-5">
+    
+    <nav class="navbar navbar-expand-lg navbar-light bg-white rounded-pill shadow-sm mb-4 px-4">
+        <a class="navbar-brand fw-bold text-primary" href="/">🏥 Medilink HMS</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link fw-bold" href="/">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link fw-bold text-secondary" href="/users">Staff</a></li>
+                <li class="nav-item"><a class="nav-link fw-bold text-secondary" href="/wards">Wards</a></li>
+                <li class="nav-item"><a class="nav-link fw-bold text-secondary" href="/equipment">Equipment</a></li>
+                <li class="nav-item"><a class="nav-link fw-bold text-secondary" href="/lab">Lab Tests</a></li>
+                <li class="nav-item"><a class="nav-link fw-bold text-secondary" href="/invoices">Billing</a></li>
+                <li class="nav-item"><a class="nav-link fw-bold text-success ms-2" href="/reports">Admin Reports</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="hero text-center">
+        <h1 class="display-4 fw-bold mb-3">Hospital Management System</h1>
+        <p class="fs-4 mb-0 opacity-75">Automated tracking for Admin, Doctors, and Clerks.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-5">
+            <div class="card h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+                    <h4 class="fw-bold text-primary mb-0">📋 Register New Patient</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="/register" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-muted">Patient Name</label>
+                            <input type="text" name="patientName" placeholder="Enter full name" class="form-control form-control-lg bg-light" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-muted">Ailment / Symptoms</label>
+                            <input type="text" name="currentAilment" placeholder="Describe symptoms" class="form-control form-control-lg bg-light">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-muted">Age</label>
+                            <input type="number" name="age" placeholder="Patient age" class="form-control form-control-lg bg-light" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 btn-custom shadow-sm">Register Patient</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold text-primary mb-0">🛏️ Admitted Patients</h4>
+                    <span class="badge bg-primary rounded-pill px-3 py-2" th:text="${patients.size()} + ' Total'">0 Total</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive table-custom">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">ID</th>
+                                    <th>Name</th>
+                                    <th>Ailment</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-3">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="p : ${patients}">
+                                    <td class="ps-3 fw-bold text-muted" th:text="'#' + ${p.patientId}">#1</td>
+                                    <td class="fw-semibold text-dark" th:text="${p.patientName}">John Doe</td>
+                                    <td th:text="${p.currentAilment}">Fever</td>
+                                    <td>
+                                        <span class="badge rounded-pill" 
+                                              th:classappend="${p.status == 'TREATED' ? 'bg-success' : 'bg-warning text-dark'}"
+                                              th:text="${p.status == 'TREATED' ? 'Treated' : 'Pending'}">Pending</span>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <a th:href="@{/doctor/{id}(id=${p.patientId})}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            Doctor View
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(patients)}">
+                                    <td colspan="5" class="text-center py-4 text-muted">No patients registered yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

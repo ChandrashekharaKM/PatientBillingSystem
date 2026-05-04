@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Medilink HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        :root{--admin:#7c3aed;--doctor:#0ea5e9;--clerk:#f59e0b;--lab:#10b981;--active:var(--doctor)}
+        body{font-family:'Inter',sans-serif;min-height:100vh;display:flex;background:#0f172a}
+        /* HERO */
+        .hero{flex:1;background:linear-gradient(135deg,#1e3a8a,#1e40af 50%,#0ea5e9);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:3rem;position:relative;overflow:hidden}
+        .hero::before{content:'';position:absolute;width:500px;height:500px;background:rgba(255,255,255,.05);border-radius:50%;top:-150px;left:-150px}
+        .hero::after{content:'';position:absolute;width:350px;height:350px;background:rgba(255,255,255,.07);border-radius:50%;bottom:-80px;right:-80px}
+        .hero-logo{font-size:5rem;z-index:1;animation:pulse 3s ease-in-out infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+        .hero-title{font-size:2.8rem;font-weight:800;color:#fff;text-align:center;line-height:1.2;z-index:1;margin-top:1rem}
+        .hero-sub{font-size:.95rem;color:rgba(255,255,255,.7);text-align:center;margin-top:1rem;max-width:340px;line-height:1.7;z-index:1}
+        .feat-list{margin-top:2.5rem;display:flex;flex-direction:column;gap:.9rem;z-index:1}
+        .feat{display:flex;align-items:center;gap:.75rem;color:rgba(255,255,255,.85);font-size:.88rem}
+        .feat-ic{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+        /* FORM PANEL */
+        .panel{width:470px;flex-shrink:0;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:3rem 3.5rem;overflow-y:auto}
+        .panel-title{font-size:1.75rem;font-weight:800;color:#0f172a}
+        .panel-sub{font-size:.88rem;color:#64748b;margin-top:.3rem;margin-bottom:2rem}
+        /* ROLE TABS */
+        .role-tabs{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-bottom:1.6rem}
+        .rtab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:.7rem .3rem;cursor:pointer;border:none;background:#f8fafc;transition:background .2s;font-family:'Inter',sans-serif;position:relative}
+        .rtab+.rtab{border-left:2px solid #e2e8f0}
+        .rtab .tic{font-size:1.35rem}
+        .rtab .tlbl{font-size:.65rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em}
+        .rtab::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:transparent;transition:background .2s}
+        .rtab.sel-admin{background:#f5f3ff}.rtab.sel-admin .tlbl{color:var(--admin)}.rtab.sel-admin::after{background:var(--admin)}
+        .rtab.sel-doctor{background:#e0f2fe}.rtab.sel-doctor .tlbl{color:var(--doctor)}.rtab.sel-doctor::after{background:var(--doctor)}
+        .rtab.sel-clerk{background:#fef3c7}.rtab.sel-clerk .tlbl{color:var(--clerk)}.rtab.sel-clerk::after{background:var(--clerk)}
+        .rtab.sel-lab{background:#d1fae5}.rtab.sel-lab .tlbl{color:var(--lab)}.rtab.sel-lab::after{background:var(--lab)}
+        /* HINT */
+        .role-hint{display:flex;align-items:center;gap:.6rem;background:#f0f9ff;border-left:3px solid var(--doctor);border-radius:0 8px 8px 0;padding:.65rem 1rem;font-size:.81rem;color:#0369a1;margin-bottom:1.4rem;transition:all .3s}
+        .role-hint.ha{background:#f5f3ff;border-color:var(--admin);color:#5b21b6}
+        .role-hint.hc{background:#fffbeb;border-color:var(--clerk);color:#92400e}
+        .role-hint.hl{background:#ecfdf5;border-color:var(--lab);color:#065f46}
+        /* ERROR */
+        .err-box{display:flex;align-items:center;gap:.6rem;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:.75rem 1rem;font-size:.83rem;color:#dc2626;margin-bottom:1.2rem}
+        /* FIELDS */
+        .fg{margin-bottom:1.15rem}
+        .flbl{display:block;font-size:.78rem;font-weight:600;color:#475569;margin-bottom:.4rem;letter-spacing:.02em}
+        .finp{width:100%;padding:.78rem 1rem;border:2px solid #e2e8f0;border-radius:10px;font-size:.93rem;font-family:'Inter',sans-serif;color:#0f172a;background:#f8fafc;transition:border-color .2s,box-shadow .2s;outline:none}
+        .finp:focus{border-color:var(--active);box-shadow:0 0 0 4px rgba(14,165,233,.12);background:#fff}
+        /* BUTTON */
+        .login-btn{width:100%;padding:.88rem;border:none;border-radius:12px;font-size:1rem;font-weight:700;font-family:'Inter',sans-serif;color:#fff;cursor:pointer;transition:all .25s;background:linear-gradient(135deg,#0ea5e9,#2563eb);box-shadow:0 4px 14px rgba(14,165,233,.4);margin-bottom:1.4rem}
+        .login-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(14,165,233,.5)}
+        .login-btn.ba{background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 4px 14px rgba(124,58,237,.4)}
+        .login-btn.bc{background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 4px 14px rgba(245,158,11,.4)}
+        .login-btn.bl{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 14px rgba(16,185,129,.4)}
+        /* REGISTER CTA */
+        .reg-cta{text-align:center;padding:.9rem;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0}
+        .reg-cta p{font-size:.82rem;color:#64748b;margin-bottom:.35rem}
+        .reg-link{font-size:.88rem;font-weight:600;color:#0ea5e9;text-decoration:none;transition:color .2s}
+        .reg-link:hover{color:#0369a1}
+        .reg-link.la{color:var(--admin)}.reg-link.lc{color:var(--clerk)}.reg-link.ll{color:var(--lab)}
+        @media(max-width:860px){.hero{display:none}.panel{width:100%;padding:2rem 1.5rem}}
+    </style>
+</head>
+<body>
+<div class="hero">
+    <div class="hero-logo">🏥</div>
+    <h1 class="hero-title">Medilink<br>HMS</h1>
+    <p class="hero-sub">Hospital Administration &amp; Management — automated tracking for all roles.</p>
+    <div class="feat-list">
+        <div class="feat"><div class="feat-ic">🩺</div><span>Doctors manage treatments &amp; discharge</span></div>
+        <div class="feat"><div class="feat-ic">📋</div><span>Clerks register patients &amp; billing</span></div>
+        <div class="feat"><div class="feat-ic">🔬</div><span>Lab Personnel update test facilities</span></div>
+        <div class="feat"><div class="feat-ic">📊</div><span>Admin oversees hospital &amp; reports</span></div>
+    </div>
+</div>
+
+<div class="panel">
+    <h2 class="panel-title">Welcome back 👋</h2>
+    <p class="panel-sub">Select your role and sign in to continue</p>
+
+    <div class="role-tabs" role="tablist">
+        <button type="button" class="rtab" id="tab-admin"    onclick="setRole('ADMIN','admin')" role="tab"><span class="tic">🛡️</span><span class="tlbl">Admin</span></button>
+        <button type="button" class="rtab sel-doctor" id="tab-doctor"  onclick="setRole('DOCTOR','doctor')" role="tab"><span class="tic">🩺</span><span class="tlbl">Doctor</span></button>
+        <button type="button" class="rtab" id="tab-clerk"   onclick="setRole('CLERK','clerk')" role="tab"><span class="tic">📋</span><span class="tlbl">Clerk</span></button>
+        <button type="button" class="rtab" id="tab-lab"     onclick="setRole('LAB_PERSONNEL','lab')" role="tab"><span class="tic">🔬</span><span class="tlbl">Lab</span></button>
+    </div>
+
+    <div class="role-hint" id="role-hint"><span id="hint-ic">🩺</span><span id="hint-txt">Doctors view and update patient treatments, prescriptions, and discharge details.</span></div>
+
+    <div th:if="${error}" class="err-box"><span>⚠️</span><span th:text="${error}">Error</span></div>
+
+    <form th:action="@{/login}" method="post">
+        <input type="hidden" name="selectedRole" id="sel-role" value="DOCTOR">
+        <div class="fg"><label class="flbl" for="username">Username</label>
+            <input type="text" id="username" name="username" class="finp" placeholder="Enter your username" required autocomplete="username"></div>
+        <div class="fg"><label class="flbl" for="password">Password</label>
+            <input type="password" id="password" name="password" class="finp" placeholder="••••••••••" required autocomplete="current-password"></div>
+        <button type="submit" class="login-btn" id="login-btn">Sign In as Doctor 🩺</button>
+    </form>
+
+    <div class="reg-cta">
+        <p>New staff member? No account yet?</p>
+        <a href="/register-user" class="reg-link" id="reg-link">Create your account →</a>
+    </div>
+</div>
+
+<script>
+const cfg={
+    ADMIN:  {key:'admin', lbl:'Administrator 🛡️',ic:'🛡️',hint:'Administrators manage hospital info, wards, equipment, staff accounts, and view full reports.',hc:'ha',btnc:'ba',lc:'la'},
+    DOCTOR: {key:'doctor',lbl:'Doctor 🩺',       ic:'🩺',hint:'Doctors view and update patient treatments, prescriptions, and discharge details.',hc:'',btnc:'',lc:''},
+    CLERK:  {key:'clerk', lbl:'Clerk 📋',         ic:'📋',hint:'Clerks register patients, manage admissions, and generate billing invoices.',hc:'hc',btnc:'bc',lc:'lc'},
+    LAB_PERSONNEL:{key:'lab',lbl:'Lab Personnel 🔬',ic:'🔬',hint:'Lab personnel manage testing facilities, equipment records, and lab reports.',hc:'hl',btnc:'bl',lc:'ll'}
+};
+function setRole(roleKey,tabKey){
+    document.getElementById('sel-role').value=roleKey;
+    const r=cfg[roleKey];
+    // tabs
+    ['admin','doctor','clerk','lab'].forEach(k=>{
+        const el=document.getElementById('tab-'+k);
+        ['sel-admin','sel-doctor','sel-clerk','sel-lab'].forEach(c=>el.classList.remove(c));
+        if(k===tabKey) el.classList.add('sel-'+tabKey);
+    });
+    // hint
+    const hint=document.getElementById('role-hint');
+    hint.className='role-hint '+r.hc;
+    document.getElementById('hint-ic').textContent=r.ic;
+    document.getElementById('hint-txt').textContent=r.hint;
+    // button
+    const btn=document.getElementById('login-btn');
+    btn.textContent='Sign In as '+r.lbl;
+    btn.className='login-btn '+r.btnc;
+    // register link
+    document.getElementById('reg-link').className='reg-link '+r.lc;
+    // css var
+    const clrs={admin:'#7c3aed',doctor:'#0ea5e9',clerk:'#f59e0b',lab:'#10b981'};
+    document.documentElement.style.setProperty('--active',clrs[tabKey]);
+}
+</script>
+</body>
+</html>

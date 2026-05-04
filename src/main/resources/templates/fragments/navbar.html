@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:th-fragment="http://www.thymeleaf.org">
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     Shared Bootstrap Navigation Bar
+     Usage: <div th:replace="fragments/navbar :: navbar"></div>
+     ══════════════════════════════════════════════════════════════ -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-light bg-white rounded-pill shadow-sm mb-4 px-4">
+    <a class="navbar-brand fw-bold text-primary" href="/dashboard">🏥 Medilink HMS</a>
+    
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#hmsNav" aria-controls="hmsNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="hmsNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-medium">
+            <!-- ADMIN links -->
+            <th:block th:if="${session.role == 'ADMIN'}">
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/dashboard/admin' ? 'active text-primary fw-bold' : ''}" href="/dashboard/admin">📊 Overview</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/wards' ? 'active text-primary fw-bold' : ''}" href="/wards">🛏️ Wards</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/equipment' ? 'active text-primary fw-bold' : ''}" href="/equipment">🔧 Equipment</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/lab' ? 'active text-primary fw-bold' : ''}" href="/lab">🧪 Lab</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/users' ? 'active text-primary fw-bold' : ''}" href="/users">👥 Staff</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/reports' ? 'active text-primary fw-bold' : ''}" href="/reports">📈 Reports</a></li>
+            </th:block>
+
+            <!-- DOCTOR links -->
+            <th:block th:if="${session.role == 'DOCTOR'}">
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/dashboard/doctor' ? 'active text-primary fw-bold' : ''}" href="/dashboard/doctor">🩺 My Patients</a></li>
+            </th:block>
+
+            <!-- CLERK links -->
+            <th:block th:if="${session.role == 'CLERK'}">
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/dashboard/clerk' ? 'active text-primary fw-bold' : ''}" href="/dashboard/clerk">📋 Patients</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/invoices' ? 'active text-primary fw-bold' : ''}" href="/invoices">💳 Billing</a></li>
+            </th:block>
+
+            <!-- LAB links -->
+            <th:block th:if="${session.role == 'LAB_PERSONNEL'}">
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/dashboard/lab' ? 'active text-primary fw-bold' : ''}" href="/dashboard/lab">🔬 Lab Overview</a></li>
+                <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI == '/lab' ? 'active text-primary fw-bold' : ''}" href="/lab">🧪 Lab Facilities</a></li>
+            </th:block>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge rounded-pill" 
+                  th:classappend="${session.role == 'ADMIN' ? 'bg-danger' : (session.role == 'DOCTOR' ? 'bg-info text-dark' : (session.role == 'CLERK' ? 'bg-warning text-dark' : 'bg-success'))}" 
+                  th:text="${session.role}">ROLE</span>
+            <span class="text-muted fw-semibold">👤 <span th:text="${session.userName}">User</span></span>
+            <a href="/logout" class="btn btn-sm btn-outline-danger rounded-pill fw-bold">⏏ Logout</a>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>
